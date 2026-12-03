@@ -47,6 +47,8 @@
       { "artworkId": "KXW-HP-038", "titleZh": "《向远方》", "titleEn": "Toward the Distance" }
     ],
     "open-painting": [
+      { "artworkId": "KW-W-000017", "titleZh": "对望", "titleEn": "Facing Each Other" },
+      { "artworkId": "KW-W-000019", "titleZh": "局外之内", "titleEn": "Within the Outside" },
       { "artworkId": "KXW-W-005", "titleZh": "大芬印象", "titleEn": "Dafen Impression" },
       { "artworkId": "KXW-W-003", "titleZh": "《凯风自南》", "titleEn": "Kai Feng from the South" },
       { "artworkId": "KXW-W-004", "titleZh": "《绿野清风》", "titleEn": "Verdant Breeze" },

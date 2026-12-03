@@ -537,6 +537,7 @@
       <section class="record-section">
         <h4>${language === "zh" ? "完整作品档案" : "Complete Artwork Record"}</h4>
         <pre>${protectNamesInHtml(escapeHtml(localizedRecordText(artwork)))}</pre>
+        ${artwork.recordUrl ? `<p><a href="${escapeHtml(artwork.recordUrl)}">${language === "zh" ? "查看作品专页" : "View artwork page"}</a></p>` : ""}
       </section>
     `;
   }
