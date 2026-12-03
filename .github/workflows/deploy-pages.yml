@@ -25,6 +25,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Prepare gallery image tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/gallery-images"
+          "$RUNNER_TEMP/gallery-images/bin/pip" install --disable-pip-version-check Pillow==11.3.0
+
       - name: Build static site artifact
         run: |
           set -euo pipefail
@@ -42,6 +47,7 @@ jobs:
           cp -R works _site/works
           cp data/artworks.js data/exhibitions.js data/publications.js data/works-classification-map.js data/analytics-config.js data/site-config.json data/external-references.json _site/data/
           cp tools/build-seo.mjs tools/validate-seo.mjs _site/tools/
+          "$RUNNER_TEMP/gallery-images/bin/python" tools/build-gallery-thumbnails.py _site
           node _site/tools/build-seo.mjs _site
           node _site/tools/validate-seo.mjs _site
           touch _site/.nojekyll

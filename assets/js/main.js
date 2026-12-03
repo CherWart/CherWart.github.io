@@ -328,30 +328,10 @@
     return ARTWORK_IMAGE_DIMENSIONS[path] || { width: 1200, height: 1200 };
   }
 
-  function responsiveArtworkImage(image) {
-    const desktop = image || "";
-
-    if (desktop.includes("/artworks/oil-painting/")) {
-      const dimensions = imageDimensions(desktop);
-      return {
-        src: desktop,
-        srcset: desktop,
-        fullSrcset: desktop,
-        width: dimensions.width,
-        height: dimensions.height
-      };
-    }
-
-    const preview = desktop.replace(/-2000\.jpg$/, "-1200.jpg");
-    const dimensions = imageDimensions(preview);
-
-    return {
-      src: preview || desktop,
-      srcset: preview || desktop,
-      fullSrcset: preview === desktop ? desktop : `${preview} 1200w, ${desktop} 2000w`,
-      width: dimensions.width,
-      height: dimensions.height
-    };
+  function artworkThumbnail(artwork) {
+    if (artwork.thumbnail) return artwork.thumbnail;
+    const src = artwork.image.replace(/-2000\.jpg$/, "-1200.jpg");
+    return { src, ...imageDimensions(src) };
   }
 
   function recordBlock(labelEn, labelZh, value) {
@@ -370,12 +350,8 @@
   }
 
   function artworkCardMarkup(artwork, artworks, index) {
-    const image = responsiveArtworkImage(artwork.image);
+    const image = artworkThumbnail(artwork);
     const title = localizedArtworkTitle(artwork);
-    const isPriorityImage = portfolioMode === "featured" && index < 3;
-    const sizes = portfolioMode === "featured"
-      ? "(min-width: 981px) 33vw, (min-width: 681px) 50vw, 100vw"
-      : "(min-width: 981px) 25vw, (min-width: 681px) 33vw, 50vw";
     const primaryMeta = localizedJoinParts([artwork.year, artwork.medium]);
     const secondaryMeta = localizedJoinParts([artwork.dimensions, artwork.series]);
 
@@ -383,13 +359,10 @@
       <button class="art-card" type="button" data-art-index="${artworks.indexOf(artwork)}">
         <img
           src="${escapeHtml(image.src)}"
-          srcset="${escapeHtml(image.srcset)}"
-          sizes="${sizes}"
           width="${image.width}"
           height="${image.height}"
           alt="${escapeHtml(title)}"
-          loading="lazy"
-          fetchpriority="${isPriorityImage ? "high" : "low"}"
+          loading="${artwork.thumbnail || index < 6 ? "eager" : "lazy"}"
           decoding="async">
         <div class="art-card-body">
           <h3>${protectedHtml(title)}</h3>
