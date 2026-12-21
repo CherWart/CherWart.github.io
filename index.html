@@ -290,6 +290,7 @@
           <p class="hero-lede" data-i18n="zh"><span translate="no" class="notranslate">王凯萱</span>是常驻中国深圳的当代视觉艺术家。她的长期实践涵盖水彩、油画、版画与综合材料，图像与思想在持续探索中共同生成。</p>
           <div class="hero-actions">
             <a class="button primary" href="#portfolio"><span data-i18n="en">View Portfolio</span><span data-i18n="zh">查看作品</span></a>
+            <a class="button secondary" href="https://participant-gallery-kw.cherwang842.chatgpt.site/originals?src=hero" target="_blank" rel="noopener noreferrer"><span data-i18n="en">Originals &amp; prices</span><span data-i18n="zh">选原作 · 看价格</span></a>
             <a class="button secondary" href="#contact"><span data-i18n="en">Contact Artist</span><span data-i18n="zh">联系艺术家</span></a>
           </div>
         </div>
@@ -548,5 +549,38 @@
   <script src="assets/js/main.js?v=20261203-inline-gallery-photos"></script>
   <script defer src="data/analytics-config.js"></script>
   <script defer src="assets/js/analytics.js"></script>
+  <script>
+  (function () {
+    if(navigator.webdriver || /bot\b|crawler|spider|headless|preview|lighthouse/i.test(navigator.userAgent) || navigator.doNotTrack==='1' || navigator.globalPrivacyControl || document.prerendering) return
+    function pgChannel(ref,channel) {
+ const names={google:'google',bing:'bing',baidu:'baidu',perplexity:'perplexity',chatgpt:'chatgpt',openai:'chatgpt',claude:'claude',gemini:'gemini',ig:'instagram',xiaohongshu:'xhs',weixin:'wechat',douyin:'douyin',tiktok:'tiktok',youtube:'youtube',pinterest:'pinterest',facebook:'facebook',linkedin:'linkedin'}
+ const tag=(channel||'').toLowerCase().replace(/\.com$/,'')
+ if(Object.hasOwn(names,tag))return names[tag]
+ if(['artist','hero','portfolio','contact','wechat','instagram','email','qr','share','xhs','video','studio','direct','search','other','qa','designer','newsletter','social'].includes(tag))return tag
+ if(!ref)return ''
+ if(/(^|\.)kaixuanwang\.art$/.test(ref))return 'artist'
+ if(ref==='participant-gallery-kw.cherwang842.chatgpt.site')return 'gallery'
+ if(/(^|\.)gemini\.google\./.test(ref))return 'gemini'
+ if(/(^|\.)weixin\.qq\./.test(ref))return 'wechat'
+ if(/(^|\.)perplexity\.ai$/.test(ref))return 'perplexity'
+ if(/(^|\.)claude\.ai$/.test(ref))return 'claude'
+ for(let k of Object.keys(names))if(ref===k+'.com'||ref.endsWith('.'+k+'.com'))return names[k]
+ if(/(^|\.)google\.[a-z.]+$/.test(ref))return 'google'
+ if(/(^|\.)(duckduckgo|yahoo|yandex)\./.test(ref))return 'search'
+ return 'other'
+}
+
+    let ref=''
+    try{ref=new URL(document.referrer).hostname}catch{}
+    const q=new URLSearchParams(location.search)
+    const source=pgChannel(ref===location.hostname?'':ref,q.get('utm_source')||q.get('src'))||'direct'
+    if(source==='qa')return
+    const count=event=>fetch('https://participant-gallery-kw.cherwang842.chatgpt.site/api/artist',{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'origin',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({event,source})}).catch(()=>{})
+    count('artistpage')
+    document.addEventListener('click',e=>{
+      if(e.isTrusted && e.target.closest('a[href^="https://participant-gallery-kw.cherwang842.chatgpt.site/"]'))count('artistout')
+    },true)
+  })()
+  </script>
 </body>
 </html>
