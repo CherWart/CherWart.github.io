@@ -290,7 +290,7 @@
           <p class="hero-lede" data-i18n="zh"><span translate="no" class="notranslate">王凯萱</span>是常驻中国深圳的当代视觉艺术家。她的长期实践涵盖水彩、油画、版画与综合材料，图像与思想在持续探索中共同生成。</p>
           <div class="hero-actions">
             <a class="button primary" href="#portfolio"><span data-i18n="en">View Portfolio</span><span data-i18n="zh">查看作品</span></a>
-            <a class="button secondary" href="https://participant-gallery-kw.cherwang842.chatgpt.site/originals?src=hero" target="_blank" rel="noopener noreferrer"><span data-i18n="en">Originals &amp; prices</span><span data-i18n="zh">选原作 · 看价格</span></a>
+            <a class="button secondary" href="https://participantgallery.com/originals?src=hero" target="_blank" rel="noopener noreferrer"><span data-i18n="en">Originals &amp; prices</span><span data-i18n="zh">选原作 · 看价格</span></a>
             <a class="button secondary" href="#contact"><span data-i18n="en">Contact Artist</span><span data-i18n="zh">联系艺术家</span></a>
           </div>
         </div>
@@ -384,7 +384,7 @@
               <button class="is-active" type="button" data-filter="all"><span data-i18n="en">All Works</span><span data-i18n="zh">全部作品</span></button>
               <button type="button" data-filter="transforming-fields">Transforming Fields</button><button type="button" data-filter="matter-and-trace">Matter &amp; Trace</button><button type="button" data-filter="living-presence">Living Presence</button><button type="button" data-filter="open-painting">Open Painting</button>
             </div>
-            <a class="button primary" href="https://participant-gallery-kw.cherwang842.chatgpt.site/collect?src=portfolio" target="_blank" rel="noopener noreferrer" style="text-align:center">
+            <a class="button primary" href="https://participantgallery.com/collect?src=portfolio" target="_blank" rel="noopener noreferrer" style="text-align:center">
               <span data-i18n="en">Participant Gallery · Explore originals ↗</span>
               <span data-i18n="zh">参与者美术馆 · 选画与询藏 ↗</span>
             </a>
@@ -494,7 +494,7 @@
         <div class="contact-panel">
           <a href="mailto:wcher58@gmail.com">wcher58@gmail.com</a>
           <p>
-            <a class="contact-inline-link" href="https://participant-gallery-kw.cherwang842.chatgpt.site/collect?src=contact" target="_blank" rel="noopener noreferrer">
+            <a class="contact-inline-link" href="https://participantgallery.com/collect?src=contact" target="_blank" rel="noopener noreferrer">
               <span data-i18n="en">Participant Gallery · View prices and inquire about original works ↗</span>
               <span data-i18n="zh">参与者美术馆 · 查看原作价格与询藏 ↗</span>
             </a>
@@ -578,7 +578,7 @@
     const count=event=>fetch('https://participant-gallery-kw.cherwang842.chatgpt.site/api/artist',{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'origin',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({event,source})}).catch(()=>{})
     count('artistpage')
     document.addEventListener('click',e=>{
-      if(e.isTrusted && e.target.closest('a[href^="https://participant-gallery-kw.cherwang842.chatgpt.site/"]'))count('artistout')
+      if(e.isTrusted && e.target.closest('a[href^="https://participantgallery.com/"]'))count('artistout')
     },true)
   })()
   </script>
