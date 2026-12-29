@@ -367,6 +367,7 @@
         <div class="art-card-body">
           <h3>${protectedHtml(title)}</h3>
           ${primaryMeta ? `<p class="meta-line">${primaryMeta}</p>` : ""}
+          ${priceLine(artwork)}
           ${secondaryMeta ? `<p class="meta-line">${secondaryMeta}</p>` : ""}
         </div>
       </button>
@@ -498,6 +499,7 @@
     lightboxRecord.innerHTML = `
       <div class="record-head">
         <h3>${protectedHtml(title)}</h3>
+        ${priceLine(artwork, true)}
         ${detailMeta ? `<p class="meta-line">${detailMeta}</p>` : ""}
       </div>
       ${recordBlock("Work Note", "作品说明", workNote)}
@@ -720,6 +722,77 @@
       renderGallery();
     }).catch((error) => { console.error(error); currentFilter = "all"; portfolioMode = "full"; renderGallery(); });
   }
+  // Both public sites read the same, public-only edition of the studio catalogue.
+  const archive = (window.CHER_WANG_ARTWORKS || []).filter(a => a.artworkId !== 'KW-O-000027');
+  window.CHER_WANG_ARTWORKS = archive;
+  const galleryRoot = 'https://participantgallery.com/';
+  let refreshing = false, lastEdition = '';
+  function priceLine(a, detail = false) {
+    if (!a.galleryUrl) return '';
+    const zh = currentLanguage() === 'zh';
+    const amount = a.usd ? 'USD ' + a.usd.toLocaleString('en-US', { maximumFractionDigits: 2 }) :
+      a.displayOnly ? (zh ? '仅展示' : 'Display only') : (zh ? '价格请询' : 'Price on request');
+    const link = detail ? ' · <a href="' + escapeHtml(a.galleryUrl) + '">' +
+      (a.displayOnly ? (zh ? '美术馆' : 'Gallery') : (zh ? '询藏与库存确认' : 'Inquire about availability')) + '</a>' : '';
+    return '<p class="meta-line">' + amount + link + '</p>';
+  }
+  function mergeCatalog(data) {
+    const byId = new Map(archive.map(a => [a.artworkId, a]));
+    const extra = [];
+    for (const d of data) {
+      if (!/^[A-Z0-9_-]+$/.test(d.id) || !/^[\w-]+(\.html)?$/.test(d.url) || !/^[\w./-]+$/.test(d.img) ||
+          d.img.startsWith('/') || d.img.includes('..') || d.artistId === 'KW-O-000027' || d.id === 'M17') continue;
+      const artworkId = d.artistId || 'PG-' + d.id;
+      const old = byId.get(artworkId);
+      const a = {...old, artworkId, galleryUrl: galleryRoot + d.url.replace(/\.html$/, '') + '?src=portfolio',
+        usd: d.price_status === 'listed' && Number.isFinite(d.usd) && d.usd > 0 ? d.usd : null,
+        displayOnly: d.price_status === 'planned'};
+      if (!old || d.version) {
+        const medium = {oil:'Oil on Canvas / 油画', watercolor:'Watercolor on Paper / 水彩', woodcut:'Woodcut / 木刻', gouache:'Gouache on Paper / 水粉'};
+        Object.assign(a, { titleZh: d.zh, titleEn: d.en || d.zh, year: d.year || a.year || '',
+          medium: medium[d.medium] || d.medium || a.medium, series: d.series || a.series,
+          dimensions: d.width && d.height ? (d.format === 'round' ? 'Ø ' + d.width : d.height + ' × ' + d.width) + ' cm' : a.dimensions,
+          workNoteZh: d.desc || a.workNoteZh, workNoteEn: d.descEn || a.workNoteEn });
+      }
+      if (!old || d.confirmedPhoto) {
+        a.image = galleryRoot + d.img;
+        const ratio = +d.width / +d.height;
+        const dims = {width:1200, height:ratio > 0 && isFinite(ratio) ? Math.round(1200 / ratio) : 1200};
+        ARTWORK_IMAGE_DIMENSIONS[a.image] = dims;
+        a.thumbnail = {src:a.image, ...dims};
+      }
+      if (!old) extra.unshift(a);
+      byId.set(artworkId, a);
+    }
+    return extra.concat(archive.map(a => byId.get(a.artworkId)));
+  }
+  async function refreshEdition() {
+    if (refreshing || document.hidden) return;
+    refreshing = true;
+    try {
+      const response = await fetch(galleryRoot + 'api/works', {cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw Error('Unavailable');
+      const data = await response.json();
+      if (!Array.isArray(data) || !data.length) throw Error('Empty catalog');
+      const snapshot = JSON.stringify(data);
+      if (snapshot === lastEdition) return;
+      window.CHER_WANG_ARTWORKS = mergeCatalog(data);
+      lastEdition = snapshot;
+    } catch {
+      if (!lastEdition) return;
+      lastEdition = '';
+      window.CHER_WANG_ARTWORKS = window.CHER_WANG_ARTWORKS.map(a => ({...a, usd:null, galleryUrl:null}));
+    } finally { refreshing = false; }
+    renderGallery();
+    if (activeArtwork) {
+      const updated = window.CHER_WANG_ARTWORKS.find(a => a.artworkId === activeArtwork.artworkId);
+      if (updated) openLightbox(updated); else closeLightbox();
+    }
+  }
+  refreshEdition();
+  window.addEventListener('pageshow', refreshEdition);
+  document.addEventListener('visibilitychange', refreshEdition);
+  window.setInterval(refreshEdition, 60000);
   renderGallery();
   renderExhibitions();
   renderPublications();
